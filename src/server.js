@@ -3,6 +3,7 @@ import { graphData } from './services/graph.js';
 import express from 'express';
 import helmet from 'helmet';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { config } from './config/index.js';
 import {createRepository} from './repositories/index.js';
 import { loadSources, publicState } from './services/sources.js';
@@ -11,6 +12,16 @@ import {nextCollectionAt as nextScheduledAt} from './services/schedule.js';
 export function createApp({ repository = createRepository(), sourcesLoader = loadSources, baseUrl = config.baseUrl } = {}) {
   const app = express();
   app.disable('x-powered-by'); app.use(helmet());
+  // CodeAudit public proof only: not a credential, ticket, or general file endpoint.
+  app.get('/.well-known/codeaudit-verification.txt', (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (Date.now() >= Date.parse('2026-11-29T23:00:00Z')) return res.status(404).end();
+    let proof;
+    try { proof = readFileSync(new URL('../config/codeaudit-verification.txt', import.meta.url), 'utf8'); }
+    catch { return res.status(404).end(); }
+    if (!/^codeaudit-verification=[0-9a-f]{64}\r?\n?$/.test(proof)) return res.status(404).end();
+    return res.type('text/plain').send(proof);
+  });
   app.get('/vendor/cytoscape.min.js',(_req,res)=>res.sendFile(fileURLToPath(new URL('../node_modules/cytoscape/dist/cytoscape.min.js',import.meta.url))));
   app.get('/vendor/chart.umd.js',(_req,res)=>res.sendFile(fileURLToPath(new URL('../node_modules/chart.js/dist/chart.umd.js',import.meta.url))));
   app.use('/assets', express.static(fileURLToPath(new URL('../public/assets', import.meta.url))));
