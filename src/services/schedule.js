@@ -1,0 +1,1 @@
+﻿export function nextCollectionAt(now=Date.now(),enabled=process.env.SCHEDULE_ENABLED==='true'){if(!enabled)return null;const offset=9*60*60*1000,period=6*60*60*1000;return new Date((Math.floor((now+offset)/period)+1)*period-offset).toISOString();}

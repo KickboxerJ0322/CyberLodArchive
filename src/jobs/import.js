@@ -1,0 +1,3 @@
+﻿import {Storage} from '@google-cloud/storage';
+import {createRepository} from '../repositories/index.js';
+const repository=createRepository();const release=await repository.acquireLease();try{const state=await repository.read();if(state.articles.length)throw Error('Archive is not empty');const [bytes]=await new Storage().bucket(process.env.ARCHIVE_BUCKET).file('bootstrap/archive.json').download();const imported=JSON.parse(bytes.toString());if(!Array.isArray(imported.articles)||!Array.isArray(imported.vulnerabilities))throw Error('Invalid archive');await repository.write(imported);console.log('Archive imported');}finally{await release();}

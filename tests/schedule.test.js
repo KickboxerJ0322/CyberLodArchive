@@ -1,0 +1,2 @@
+﻿import test from 'node:test';import assert from 'node:assert/strict';import {nextCollectionAt} from '../src/services/schedule.js';
+test('next collection respects JST midnight and six-hour boundaries',()=>{assert.equal(nextCollectionAt(Date.parse('2026-11-28T14:59:59Z'),true),'2026-11-28T15:00:00.000Z');assert.equal(nextCollectionAt(Date.parse('2026-11-28T15:00:00Z'),true),'2026-11-28T21:00:00.000Z');assert.equal(nextCollectionAt(Date.now(),false),null);});

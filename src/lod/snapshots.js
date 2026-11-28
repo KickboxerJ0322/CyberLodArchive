@@ -11,7 +11,7 @@ export async function createExport(state,sources,base){
  return {manifest,files:{'dataset.jsonld':json,'dataset.ttl':turtle,'dataset.csv':toCsv(rows),'metadata.jsonld':JSON.stringify({'@context':doc['@context'],...doc['@graph'][0]},null,2)}};
 }
 export async function saveExport(repository,sources,base){
- const state=await repository.read();const result=await createExport(state,sources,base);const root=path.join(repository.directory,'exports');const folder=path.join(root,result.manifest.version);
+ const state=await repository.read();const result=await createExport(state,sources,base);if(repository.publishExport)return repository.publishExport(result);const root=path.join(repository.directory,'exports');const folder=path.join(root,result.manifest.version);
  let existing=null;
  try{existing=JSON.parse(await readFile(path.join(folder,'manifest.json'),'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}
  if(existing?.version===result.manifest.version) result.manifest=existing;
@@ -22,4 +22,4 @@ export async function saveExport(repository,sources,base){
  }
  const tmp=path.join(root,`latest-${randomUUID()}.tmp`);await writeFile(tmp,JSON.stringify(result.manifest,null,2),'utf8');await rename(tmp,path.join(root,'latest.json'));return result.manifest;
 }
-export async function lastExport(repository){try{return JSON.parse(await readFile(path.join(repository.directory,'exports','latest.json'),'utf8'));}catch(e){if(e.code==='ENOENT')return null;throw e;}}
+export async function lastExport(repository){if(repository.lastExport)return repository.lastExport();try{return JSON.parse(await readFile(path.join(repository.directory,'exports','latest.json'),'utf8'));}catch(e){if(e.code==='ENOENT')return null;throw e;}}

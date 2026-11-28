@@ -1,0 +1,48 @@
+﻿name: Deploy production
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: cyberlodarchive-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      PROJECT: jumpeicloud
+      REGION: asia-northeast1
+      IMAGE: asia-northeast1-docker.pkg.dev/jumpeicloud/cyberlodarchive/app:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm audit --audit-level=high
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/331230486346/locations/global/workloadIdentityPools/cyberlodarchive/providers/github
+          service_account: cla-deploy@jumpeicloud.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Build immutable image
+        run: |
+          gcloud auth configure-docker asia-northeast1-docker.pkg.dev --quiet
+          docker build --tag "$IMAGE" .
+          docker push "$IMAGE"
+      - name: Update public service
+        run: gcloud run services update cyberlodarchive --project "$PROJECT" --region "$REGION" --image "$IMAGE" --quiet
+      - name: Update private admin
+        run: gcloud run services update cyberlodarchive-admin --project "$PROJECT" --region "$REGION" --image "$IMAGE" --quiet
+      - name: Update collector
+        run: gcloud run jobs update cyberlodarchive-collector --project "$PROJECT" --region "$REGION" --image "$IMAGE" --quiet
+      - name: Check public endpoints
+        run: |
+          curl --fail --retry 5 --retry-delay 5 https://cyberlodarchive-331230486346.asia-northeast1.run.app/health
+          curl --fail --retry 3 https://cyberlodarchive-331230486346.asia-northeast1.run.app/api/status

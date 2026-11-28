@@ -34,7 +34,7 @@ export function consolidateFeedItems(items) {
   });
 }
 export async function runCollection({ repository, sources, apiKey = '', feedCollector = collectSource, cveFetcher = fetchCve, wait = delay, nvdInterval = apiKey ? 700 : 6500, maxNvdRequests = 10, lockAcquired = false }) {
-  const release = lockAcquired ? async()=>{} : await acquireLock(repository.directory);
+  const release = lockAcquired ? async()=>{} : await acquireLock(repository);
   try {
     let state = await repository.read();
     state.changes ||= [];

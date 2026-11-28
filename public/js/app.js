@@ -1,4 +1,4 @@
-import { renderCve, renderIncidents, renderOpenData, renderAnalytics, renderGraph } from './features.js?v=2';
+import { renderCve, renderIncidents, renderOpenData, renderAnalytics, renderGraph } from './features.js?v=3';
 const $ = selector => document.querySelector(selector);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date = value => value ? new Date(value).toLocaleString('ja-JP', {timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}) : '不明';
@@ -52,6 +52,7 @@ async function init() {
   const [status, ss, vs] = await Promise.all([api('/api/status'), api('/api/sources'), api('/api/vulnerabilities')]); sources = ss; vulnerabilities = vs.items;
   $('#article-count').textContent = status.articles.toLocaleString(); $('#cve-count').textContent = status.vulnerabilities.toLocaleString(); $('#relation-count').textContent = status.relations.toLocaleString();
   $('#last-update').textContent = status.lastUpdatedAt ? `${date(status.lastUpdatedAt)} JST` : '未取得';
+  if($('#next-update'))$('#next-update').textContent=status.scheduleEnabled?'次回自動更新：'+date(status.nextScheduledAt)+' JST':'次回自動更新：未設定（ローカル）';
   $('#status').textContent = ({complete:'収集完了',partial:'一部失敗',failed:'収集失敗','not-collected':'未取得',collecting:'収集中',enriching:'リスク照合中',exporting:'LOD生成中',interrupted:'中断'})[status.status] || status.status;
   await route(); window.addEventListener('hashchange', () => route().catch(showError));
 }

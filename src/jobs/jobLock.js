@@ -3,6 +3,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 function alive(pid) { try { process.kill(pid,0);return true; }catch(e){return e.code!=='ESRCH';} }
 export async function acquireLock(directory) {
+  if(typeof directory==='object'){if(directory.acquireLease)return directory.acquireLease();directory=directory.directory;}
   await mkdir(directory,{recursive:true});const file=path.join(directory,'collector.lock');const recovery=path.join(directory,'collector.recovery');
   let handle;
   try {handle=await open(file,'wx');}catch(error){

@@ -125,3 +125,6 @@ Firestore、Cloud Storage、Cloud Run、Scheduler、認証付き管理画面、C
 ## JPCERT/CC再開（2026-11-28）
 
 ユーザー指示によりJPCERT/CCのRSSを再開。有効な情報源は4つ。公式RSS案内の自由利用に基づき題名・日時・URLを出典付きで扱い、CVEへの言及を抽出。記事本文・画像・要約の取得や転載はしない。統合RSSの他組織ドメインは対象外。Security NEXTは停止を維持する。
+
+## クラウド運用
+クラウド保存・収集ジョブ・非公開管理画面の構成と操作は [運用手順](docs/CLOUD_OPERATIONS.md) を参照してください。管理画面は Cloud Run IAM の認証が必要です。

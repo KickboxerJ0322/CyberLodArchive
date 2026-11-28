@@ -29,6 +29,6 @@ export async function enrichRisks(state,ids,{epssFetcher=fetchEpss,kevFetcher=fe
   const result={completedAt:now,cveCount:targets.length,epssCount:targets.filter(v=>v.epss).length,kevListedCount:targets.filter(v=>v.kev?.listed).length,weaknessCount:state.weaknesses.length,errors};state.riskStatus=result;return result;
 }
 export async function runEnrichment({repository,sources,lockAcquired=false,...options}) {
-  const release=lockAcquired?async()=>{}:await acquireLock(repository.directory);
+  const release=lockAcquired?async()=>{}:await acquireLock(repository);
   try{const state=await repository.read();const visible=publicState(state,sources);const result=await enrichRisks(state,visible.vulnerabilities.map(v=>v.cveId),options);await repository.write(state);return result;}finally{await release();}
 }

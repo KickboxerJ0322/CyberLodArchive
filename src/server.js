@@ -4,10 +4,11 @@ import express from 'express';
 import helmet from 'helmet';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { config } from './config/index.js';
-import { LocalRepository } from './repositories/localRepository.js';
+import {createRepository} from './repositories/index.js';
 import { loadSources, publicState } from './services/sources.js';
 import { registerLodRoutes } from './routes-lod.js';
-export function createApp({ repository = new LocalRepository(config.dataDir), sourcesLoader = loadSources, baseUrl = config.baseUrl } = {}) {
+import {nextCollectionAt as nextScheduledAt} from './services/schedule.js';
+export function createApp({ repository = createRepository(), sourcesLoader = loadSources, baseUrl = config.baseUrl } = {}) {
   const app = express();
   app.disable('x-powered-by'); app.use(helmet());
   app.get('/vendor/cytoscape.min.js',(_req,res)=>res.sendFile(fileURLToPath(new URL('../node_modules/cytoscape/dist/cytoscape.min.js',import.meta.url))));
@@ -22,11 +23,11 @@ export function createApp({ repository = new LocalRepository(config.dataDir), so
     if(requests.size>10000)for(const [ip,v] of requests)if(v.until<=now)requests.delete(ip);
     if(++entry.count>120)return res.set('Retry-After',String(Math.ceil((entry.until-now)/1000))).status(429).json({error:'Too many requests'});next();
   });
-  app.get('/healthz', (_req, res) => res.json({ status: 'ok' }));
+  app.get(['/healthz','/health'], (_req, res) => res.json({ status: 'ok' }));
   async function data() { return publicState(await repository.read(), await sourcesLoader()); }
   app.get('/api/status', async (_req, res) => {
     const state = await data(); const last = state.logs.at(-1);
-    res.set('Cache-Control', 'no-store').json({ phase: 1, storage: 'local', scheduleEnabled: false, nextScheduledAt: null, lastUpdatedAt: state.logs.filter(l=>l.completedAt&&['complete','partial'].includes(l.status)).at(-1)?.completedAt || null, status: state.pipeline?.status || last?.status || 'not-collected', articles: state.articles.length, vulnerabilities: state.vulnerabilities.length, relations: state.relations.length, incidents: state.incidents.length, aiEnabled: false, riskStatus: state.riskStatus || null, sourceResults: last?.sourceResults || [], pendingCves: state.vulnerabilities.filter(v => v.status === 'lookup-pending').length });
+    res.set('Cache-Control', 'no-store').json({ phase: process.env.STORAGE_BACKEND==='gcs'?6:1, storage: process.env.STORAGE_BACKEND||'local', scheduleEnabled: process.env.SCHEDULE_ENABLED==='true', nextScheduledAt: nextScheduledAt(), lastUpdatedAt: state.logs.filter(l=>l.completedAt&&['complete','partial'].includes(l.status)).at(-1)?.completedAt || null, status: state.pipeline?.status || last?.status || 'not-collected', articles: state.articles.length, vulnerabilities: state.vulnerabilities.length, relations: state.relations.length, incidents: state.incidents.length, aiEnabled: false, riskStatus: state.riskStatus || null, sourceResults: last?.sourceResults || [], pendingCves: state.vulnerabilities.filter(v => v.status === 'lookup-pending').length });
   });
   app.get('/api/incidents', async (req,res) => {
     const state=await data();const q=String(req.query.q||'').toLowerCase();
@@ -41,7 +42,7 @@ export function createApp({ repository = new LocalRepository(config.dataDir), so
   app.get('/api/graph',async(req,res)=>res.json(graphData(await data(),{root:String(req.query.root||'').slice(0,200),limit:req.query.limit,depth:req.query.depth})));
   app.get('/api/collection', async (_req,res) => {
     const raw=await repository.read();const sources=await sourcesLoader();
-    res.json({scheduleEnabled:false,nextScheduledAt:null,logs:raw.logs.slice(-10).reverse(),sources:sources.filter(s=>s.enabled).map(s=>({id:s.id,name:s.name,...raw.feedCache[s.id]})),changes:(raw.changes||[]).filter(c=>sources.some(s=>s.enabled&&s.id===c.sourceId)).slice(-100).reverse(),riskStatus:raw.riskStatus||null});
+    res.json({scheduleEnabled:process.env.SCHEDULE_ENABLED==='true',nextScheduledAt:nextScheduledAt(),logs:raw.logs.slice(-10).reverse(),sources:sources.filter(s=>s.enabled).map(s=>({id:s.id,name:s.name,...raw.feedCache[s.id]})),changes:(raw.changes||[]).filter(c=>sources.some(s=>s.enabled&&s.id===c.sourceId)).slice(-100).reverse(),riskStatus:raw.riskStatus||null});
   });
   app.get('/api/sources', async (_req, res) => res.json(await sourcesLoader()));
   app.get(['/api/articles', '/api/news'], async (req, res) => {

@@ -8,3 +8,5 @@ coverage/
 *.pem
 *service-account*.json
 .DS_Store
+
+gha-creds-*.json
