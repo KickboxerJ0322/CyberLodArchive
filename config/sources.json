@@ -1,0 +1,151 @@
+[
+  {
+    "id": "cybersecurity-jp",
+    "name": "サイバーセキュリティ.com",
+    "kind": "rss",
+    "url": "https://cybersecurity-jp.com/",
+    "feedUrl": "https://cybersecurity-jp.com/news/feed",
+    "enabled": true,
+    "permissions": {
+      "rssFetch": true,
+      "apiFetch": false,
+      "bodyFetch": false,
+      "localAnalysis": true,
+      "externalAi": false,
+      "titleDisplay": true,
+      "titleStore": true,
+      "factsPublic": true,
+      "lodExport": true,
+      "titleLodExport": false
+    },
+    "minIntervalMs": 21600000,
+    "maxItems": 50,
+    "attribution": "サイバーセキュリティ.com（株式会社セキュアオンライン）の著作物",
+    "license": "サイト独自の二次利用条件",
+    "licenseUrl": "https://cybersecurity-jp.com/topics/32835",
+    "reviewedAt": "2026-11-28",
+    "evidenceUrls": [
+      "https://cybersecurity-jp.com/topics/32835",
+      "https://cybersecurity-jp.com/robots.txt"
+    ],
+    "reason": "公式の二次利用条件に基づき、原題を変更せず、著作物の帰属と元記事URLを題名の近くに明示。RSSの題名・メタデータのみ保存。記事本文・画像・要約は保存・転載しない。第三者の題名はCLA独自関係のCC BY 4.0に含めない。"
+  },
+  {
+    "id": "securico",
+    "name": "セキュリコ",
+    "kind": "securico",
+    "url": "https://incidents.seory.co.jp/",
+    "feedUrl": "https://incidents.seory.co.jp/feed.xml",
+    "jsonUrl": "https://incidents.seory.co.jp/incidents.json",
+    "enabled": true,
+    "permissions": {
+      "rssFetch": true,
+      "apiFetch": false,
+      "bodyFetch": false,
+      "localAnalysis": true,
+      "externalAi": false,
+      "titleDisplay": true,
+      "titleStore": true,
+      "factsPublic": true,
+      "lodExport": true,
+      "titleLodExport": false
+    },
+    "minIntervalMs": 21600000,
+    "maxItems": 50,
+    "attribution": "出典：セキュリコ（セオリコ）",
+    "license": "出典・リンク表示を条件とする独自利用条件",
+    "licenseUrl": "https://incidents.seory.co.jp/data/",
+    "reviewedAt": "2026-11-28",
+    "evidenceUrls": [
+      "https://incidents.seory.co.jp/data/",
+      "https://incidents.seory.co.jp/robots.txt"
+    ],
+    "reason": "配信条件に基づき出典と事案リンクを表示。RSSの最近の事案を収録し、全件JSONで構造化項目・訂正・削除を照合。取得は6時間以上の間隔。要約は保存しない。第三者の原題・構造化項目はCLA独自関係のCC BY 4.0出力に含めない。"
+  },
+  {
+    "id": "github-advisories",
+    "name": "GitHub Advisory Database",
+    "kind": "github-advisories",
+    "url": "https://github.com/",
+    "apiUrl": "https://api.github.com/advisories?type=reviewed&per_page=30&sort=updated&direction=desc",
+    "enabled": true,
+    "permissions": {
+      "rssFetch": false,
+      "apiFetch": true,
+      "bodyFetch": false,
+      "localAnalysis": true,
+      "externalAi": false,
+      "titleDisplay": true,
+      "titleStore": true,
+      "factsPublic": true,
+      "lodExport": true,
+      "titleLodExport": false
+    },
+    "minIntervalMs": 21600000,
+    "maxItems": 30,
+    "attribution": "GitHub Advisory Database / CC BY 4.0（原題・変更なし）",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "reviewedAt": "2026-11-28",
+    "evidenceUrls": [
+      "https://docs.github.com/en/rest/security-advisories/global-advisories",
+      "https://github.com/github/advisory-database/blob/main/LICENSE.md"
+    ],
+    "reason": "公式REST APIのreviewedアドバイザリを更新順で最大30件取得。summaryを原題として保存・表示し、CVE識別子を照合する。GitHubのCC BY 4.0を表示。description・個人アカウント・本文は保存しない。"
+  },
+  {
+    "id": "jpcert",
+    "name": "JPCERT/CC",
+    "url": "https://www.jpcert.or.jp/",
+    "feedUrl": "https://www.jpcert.or.jp/rss/jpcert-all.rdf",
+    "enabled": true,
+    "permissions": {
+      "rssFetch": true,
+      "apiFetch": false,
+      "bodyFetch": false,
+      "localAnalysis": true,
+      "externalAi": false,
+      "titleDisplay": true,
+      "titleStore": true,
+      "factsPublic": true,
+      "lodExport": true,
+      "titleLodExport": false
+    },
+    "reviewedAt": "2026-11-28",
+    "evidenceUrls": [
+      "https://www.jpcert.or.jp/m/rss/",
+      "https://www.jpcert.or.jp/faq_public.html"
+    ],
+    "reason": "2026-11-28のユーザー指示でRSS取得・題名表示・CVE抽出を再開。公式RSSの自由利用案内に基づき、RSSの見出し・日時・URLを出典付きで表示。本文・画像・要約・資料の転載は行わない。統合フィードの他組織ドメインは取得対象外。第三者の題名はCLA独自LODに含めない。",
+    "license": "JPCERT/CC RSS利用案内・各資料の利用条件",
+    "kind": "rss",
+    "minIntervalMs": 21600000,
+    "cacheVersion": 1,
+    "attribution": "出典：JPCERT/CC（RSS配信情報）",
+    "licenseUrl": "https://www.jpcert.or.jp/m/rss/"
+  },
+  {
+    "id": "security-next",
+    "name": "Security NEXT",
+    "url": "https://www.security-next.com/",
+    "feedUrl": "https://www.security-next.com/feed",
+    "enabled": false,
+    "permissions": {
+      "rssFetch": false,
+      "bodyFetch": false,
+      "localAnalysis": false,
+      "externalAi": false,
+      "titleDisplay": false,
+      "factsPublic": false,
+      "lodExport": false
+    },
+    "reviewedAt": "2026-11-28",
+    "evidenceUrls": [
+      "https://www.security-next.com/kiyaku",
+      "https://www.security-next.com/copyright",
+      "https://www.security-next.com/robots.txt"
+    ],
+    "reason": "2026-11-28のユーザー指示により利用終了。収集・題名表示・公開・LOD出力を停止。旧データは公開対象外。",
+    "license": "All rights reserved"
+  }
+]
