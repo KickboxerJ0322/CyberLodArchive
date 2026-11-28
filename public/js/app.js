@@ -50,6 +50,7 @@ async function route() {
 
 async function init() {
   const [status, ss, vs] = await Promise.all([api('/api/status'), api('/api/sources'), api('/api/vulnerabilities')]); sources = ss; vulnerabilities = vs.items;
+  if($('#deployment-mode'))$('#deployment-mode').textContent=status.storage==='gcs'?'CLOUD':'LOCAL';
   $('#article-count').textContent = status.articles.toLocaleString(); $('#cve-count').textContent = status.vulnerabilities.toLocaleString(); $('#relation-count').textContent = status.relations.toLocaleString();
   $('#last-update').textContent = status.lastUpdatedAt ? `${date(status.lastUpdatedAt)} JST` : '未取得';
   if($('#next-update'))$('#next-update').textContent=status.scheduleEnabled?'次回自動更新：'+date(status.nextScheduledAt)+' JST':'次回自動更新：未設定（ローカル）';

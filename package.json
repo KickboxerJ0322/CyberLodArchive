@@ -15,7 +15,8 @@
     "check": "node scripts/check.js",
     "inspect:sources": "node scripts/inspect-sources.js",
     "enrich": "node --env-file-if-exists=.env src/jobs/enrich.js",
-    "export": "node --env-file-if-exists=.env src/jobs/export.js"
+    "export": "node --env-file-if-exists=.env src/jobs/export.js",
+    "admin:proxy": "node scripts/admin-proxy.js"
   },
   "dependencies": {
     "@google-cloud/storage": "^9.0.0",

@@ -7,10 +7,10 @@
 
 公開サービスのアカウントにはバケット読み取り、収集アカウントにオブジェクト更新を付与します。管理画面には読み取りと対象収集ジョブの起動のみを付与します。バケットの一般公開は禁止です。
 
-管理画面はCloud Run IAMの認証で保護します。`--allow-unauthenticated` を付けないでください。認証済みの運用者は次のコマンドでアクセスします。
+管理画面はCloud Run IAMの認証で保護します。`--allow-unauthenticated` を付けないでください。gcloudにログイン済みの運用者は次のコマンドでアクセスします。トークンはメモリ内だけで扱い、画面・ファイル・ログに出力しません。
 
 ```
-gcloud run services proxy cyberlodarchive-admin --project jumpeicloud --region asia-northeast1 --port 8082
+npm.cmd run admin:proxy
 ```
 
 http://127.0.0.1:8082 で状態・履歴・情報源を確認し、収集ジョブを開始できます。運用者に対象サービスのRun Invoker権限が必要です。書き込み要求はJSONと専用ヘッダーを必須にしており、一般フォームからの起動を拒否します。
