@@ -15,7 +15,7 @@ export function createApp({ repository = createRepository(), sourcesLoader = loa
   // CodeAudit public proof only: not a credential, ticket, or general file endpoint.
   app.get('/.well-known/codeaudit-verification.txt', (_req, res) => {
     res.set('Cache-Control', 'no-store');
-    if (Date.now() >= Date.parse('2026-11-29T23:00:00Z')) return res.status(404).end();
+    if (Date.now() >= Date.parse('2027-03-06T01:02:59Z')) return res.status(404).end();
     let proof;
     try { proof = readFileSync(new URL('../config/codeaudit-verification.txt', import.meta.url), 'utf8'); }
     catch { return res.status(404).end(); }

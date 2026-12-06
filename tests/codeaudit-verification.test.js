@@ -10,7 +10,7 @@ test('CodeAudit proof serves only its exact public path before expiry', async t 
   const base = 'http://127.0.0.1:' + server.address().port;
   const proof = await readFile(new URL('../config/codeaudit-verification.txt', import.meta.url), 'utf8');
   const r = await fetch(base + '/.well-known/codeaudit-verification.txt');
-  if (Date.now() < Date.parse('2026-11-29T23:00:00Z')) {
+  if (Date.now() < Date.parse('2027-03-06T01:02:59Z')) {
     assert.equal(r.status, 200);
     assert.match(r.headers.get('content-type'), /text\/plain/);
     assert.equal(r.headers.get('cache-control'), 'no-store');
